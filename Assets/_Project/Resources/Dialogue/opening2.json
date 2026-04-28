@@ -1,0 +1,421 @@
+{
+  "characterId": "opening2",
+  "characterName": "深夜命案",
+  "defaultPortrait": null,
+  "startNodeId": "node1",
+  "nodes": [
+    {
+      "id": "node1",
+      "node": {
+        "speaker": "？？？",
+        "text": "啊！",
+        "portrait": null,
+        "focusSlotId": "",
+        "stageCommands": [],
+        "nextNodeId": "node2",
+        "options": []
+      }
+    },
+    {
+      "id": "node2",
+      "node": {
+        "speaker": "系统",
+        "text": "有什么人在呻吟，几乎是一声喊叫。",
+        "portrait": null,
+        "focusSlotId": "",
+        "stageCommands": [],
+        "nextNodeId": "node3",
+        "options": []
+      }
+    },
+    {
+      "id": "node3",
+      "node": {
+        "speaker": "系统",
+        "text": "噔，噔，噔，砰砰砰，有人在敲门。",
+        "portrait": null,
+        "focusSlotId": "",
+        "stageCommands": [],
+        "nextNodeId": "node4",
+        "options": []
+      }
+    },
+    {
+      "id": "node4",
+      "node": {
+        "speaker": "列车员皮埃尔",
+        "text": "砰砰砰",
+        "portrait": "null",
+        "focusSlotId": "",
+        "stageCommands": [],
+        "nextNodeId": "node5",
+        "options": []
+      }
+    },
+    {
+      "id": "node5",
+      "node": {
+        "speaker": "？？？",
+        "text": "没什么事，是我搞错了（法语）",
+        "portrait": null,
+        "focusSlotId": "",
+        "stageCommands": [],
+        "nextNodeId": "node6",
+        "options": []
+      }
+    },
+    {
+      "id": "node6",
+      "node": {
+        "speaker": "列车员皮埃尔",
+        "text": "是，先生",
+        "portrait": "null",
+        "focusSlotId": "",
+        "stageCommands": [],
+        "options": [
+          {
+            "text": "真可疑",
+            "nextNodeId": "node7",
+            "clueToAdd": "shout",
+            "requiredClueId": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "node7",
+      "node": {
+        "speaker": "波洛",
+        "text": "现在几点了",
+        "portrait": null,
+        "focusSlotId": "",
+        "stageCommands": [],
+        "options": [
+          {
+            "text": "查看手表",
+            "nextNodeId": "node8",
+            "clueToAdd": "shout_time",
+            "requiredClueId": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "node8",
+      "node": {
+        "speaker": "系统",
+        "text": "现在是12:37",
+        "portrait": "clock",
+        "focusSlotId": "",
+        "stageCommands": [
+          {
+            "action": "show",
+            "slotId": "center",
+            "portrait": "clock",
+            "duration": 0.35
+          }
+        ],
+        "nextNodeId": "node9",
+        "options": []
+      }
+    },
+    {
+      "id": "node9",
+      "node": {
+        "speaker": "系统",
+        "text": "咔哒，哗哗哗（流水声）...咔哒",
+        "portrait": null,
+        "focusSlotId": "",
+        "stageCommands": [],
+        "nextNodeId": "node10",
+        "options": []
+      }
+    },
+    {
+      "id": "node10",
+      "node": {
+        "speaker": "系统",
+        "text": "噔——噔——噔",
+        "portrait": null,
+        "focusSlotId": "",
+        "stageCommands": [],
+        "nextNodeId": "node11",
+        "options": []
+      }
+    },
+    {
+      "id": "node11",
+      "node": {
+        "speaker": "波洛",
+        "text": "睡不着...",
+        "portrait": null,
+        "focusSlotId": "",
+        "stageCommands": [],
+        "options": [
+          {
+            "text": "向列车员要一杯水",
+            "nextNodeId": "node12",
+            "clueToAdd": null,
+            "requiredClueId": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "node12",
+      "node": {
+        "speaker": "系统",
+        "text": "叮铃，叮铃，叮铃……",
+        "portrait": null,
+        "focusSlotId": "",
+        "stageCommands": [],
+        "nextNodeId": "node13",
+        "options": []
+      }
+    },
+    {
+      "id": "node13",
+      "node": {
+        "speaker": "哈伯德太太",
+        "text": "有个男人在我的房间里面……",
+        "portrait": "null",
+        "focusSlotId": "",
+        "stageCommands": [],
+        "nextNodeId": "node14",
+        "options": []
+      }
+    },
+    {
+      "id": "node14",
+      "node": {
+        "speaker": "系统",
+        "text": "……",
+        "portrait": null,
+        "focusSlotId": "",
+        "stageCommands": [],
+        "nextNodeId": "node15",
+        "options": []
+      }
+    },
+    {
+      "id": "node15",
+      "node": {
+        "speaker": "列车员皮埃尔",
+        "text": "晚安，太太",
+        "portrait": "null",
+        "focusSlotId": "",
+        "stageCommands": [],
+        "options": [
+          {
+            "text": "查看车厢",
+            "nextNodeId": "node16",
+            "clueToAdd": "man_in_mrs_hubbard_room",
+            "requiredClueId": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "node16",
+      "node": {
+        "speaker": "系统",
+        "text": "一个身穿红色睡衣的人远去",
+        "portrait": "man_in_red",
+        "focusSlotId": "center",
+        "stageCommands": [
+          {
+            "action": "show",
+            "slotId": "center",
+            "portrait": null,
+            "duration": 0.25
+          }
+        ],
+        "nextNodeId": "node17",
+        "options": []
+      }
+    },
+    {
+      "id": "node17",
+      "node": {
+        "speaker": "波洛",
+        "text": "这一晚上真是不消停",
+        "portrait": null,
+        "focusSlotId": "",
+        "stageCommands": [],
+        "options": [
+          {
+            "text": "奇怪的人",
+            "nextNodeId": "node18",
+            "clueToAdd": "man_in_red",
+            "requiredClueId": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "node18",
+      "node": {
+        "speaker": "列车员皮埃尔",
+        "text": "波洛先生！波洛先生！请开门！",
+        "portrait": "pierre_anxious",
+        "focusSlotId": "right",
+        "stageCommands": [
+          {
+            "action": "show",
+            "slotId": "right",
+            "portrait": "pierre_anxious",
+            "duration": 0.35
+          }
+        ],
+        "nextNodeId": "node19",
+        "options": []
+      }
+    },
+    {
+      "id": "node19",
+      "node": {
+        "speaker": "波洛",
+        "text": "什么事这么急",
+        "portrait": null,
+        "focusSlotId": "",
+        "stageCommands": [],
+        "nextNodeId": "node20",
+        "options": []
+      }
+    },
+    {
+      "id": "node20",
+      "node": {
+        "speaker": "列车员皮埃尔",
+        "text": "鲍克先生说想马上见您",
+        "portrait": "pierre_anxious",
+        "focusSlotId": "right",
+        "stageCommands": [],
+        "nextNodeId": "node21",
+        "options": []
+      }
+    },
+    {
+      "id": "node21",
+      "node": {
+        "speaker": "波洛",
+        "text": "没说什么原因吗",
+        "portrait": null,
+        "focusSlotId": "",
+        "stageCommands": [],
+        "nextNodeId": "node22",
+        "options": []
+      }
+    },
+    {
+      "id": "node22",
+      "node": {
+        "speaker": "列车员皮埃尔",
+        "text": "是，非常紧急的事情，原因您马上就会知道",
+        "portrait": "pierre_anxious",
+        "focusSlotId": "right",
+        "stageCommands": [],
+        "nextNodeId": "node23",
+        "options": []
+      }
+    },
+    {
+      "id": "node23",
+      "node": {
+        "speaker": "波洛",
+        "text": "什么事",
+        "portrait": null,
+        "focusSlotId": "",
+        "stageCommands": [
+          {
+            "action": "hide",
+            "slotId": "right",
+            "portrait": null,
+            "duration": 0.25
+          }
+        ],
+        "nextNodeId": "node24",
+        "options": []
+      }
+    },
+    {
+      "id": "node24",
+      "node": {
+        "speaker": "鲍克",
+        "text": "首先，列车现在停着，我们已经陷在雪堆里了，而现在——",
+        "portrait": "bouc_serious",
+        "focusSlotId": "right",
+        "stageCommands": [
+          {
+            "action": "show",
+            "slotId": "right",
+            "portrait": "bouc_serious",
+            "duration": 0.35
+          }
+        ],
+        "nextNodeId": "node25",
+        "options": []
+      }
+    },
+    {
+      "id": "node25",
+      "node": {
+        "speaker": "波洛",
+        "text": "现在怎么啦",
+        "portrait": null,
+        "focusSlotId": "",
+        "stageCommands": [],
+        "nextNodeId": "node26",
+        "options": []
+      }
+    },
+    {
+      "id": "node26",
+      "node": {
+        "speaker": "鲍克",
+        "text": "而现在又有一个旅客死在卧铺上──被刺。",
+        "portrait": "bouc_serious",
+        "focusSlotId": "right",
+        "stageCommands": [],
+        "nextNodeId": "node27",
+        "options": []
+      }
+    },
+    {
+      "id": "node27",
+      "node": {
+        "speaker": "鲍克",
+        "text": "现在列车困在南斯拉夫的境内，在南斯拉夫警察到来的时候，如果我们能找到凶手，那就简单多了，否则就会拖延时间，增加麻烦，增加数不清的麻烦。",
+        "portrait": "bouc_serious",
+        "focusSlotId": "right",
+        "stageCommands": [],
+        "nextNodeId": "node28",
+        "options": []
+      }
+    },
+    {
+      "id": "node28",
+      "node": {
+        "speaker": "鲍克",
+        "text": "所以，我代表国际列车公司，希望你，大侦探波洛，帮我们查清真相",
+        "portrait": "bouc_serious",
+        "focusSlotId": "right",
+        "stageCommands": [],
+        "options": [
+          {
+            "text": "包在我身上",
+            "nextNodeId": "END",
+            "clueToAdd": null,
+            "requiredClueId": null
+          },
+          {
+            "text": "我会尽力的...",
+            "nextNodeId": "END",
+            "clueToAdd": null,
+            "requiredClueId": null
+          }
+        ]
+      }
+    }
+  ]
+}

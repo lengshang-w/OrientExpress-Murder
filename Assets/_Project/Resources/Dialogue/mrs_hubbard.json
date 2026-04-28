@@ -1,0 +1,181 @@
+{
+  "characterId": "mrs_hubbard",
+  "characterName": "赫伯德太太",
+  "defaultPortrait": "mrs_hubbard_normal",
+  "startNodeId": "start",
+  "nodes": {
+    "start": {
+      "speaker": "赫伯德太太",
+      "text": "哦！波洛先生！太可怕了！我就住在隔壁，想到隔壁躺着个死人，我一秒都待不下去了！",
+      "portrait": "mrs_hubbard_nervous",
+      "options": [
+        {
+          "text": "您昨晚听到了什么异常的声音吗？",
+          "nextNodeId": "ask_sound",
+          "clueToAdd": null,
+          "requiredClueId": null
+        },
+        {
+          "text": "您认识雷切特先生吗？",
+          "nextNodeId": "ask_know",
+          "clueToAdd": null,
+          "requiredClueId": null
+        },
+        {
+          "text": "您为什么独自旅行？",
+          "nextNodeId": "ask_alone",
+          "clueToAdd": null,
+          "requiredClueId": null
+        },
+        {
+          "text": "您见过这个人吗？",
+          "nextNodeId": "ask_photo",
+          "clueToAdd": null,
+          "requiredClueId": null
+        },
+        {
+          "text": "【出示证据】",
+          "nextNodeId": "evidence_menu",
+          "clueToAdd": null,
+          "requiredClueId": null
+        },
+        {
+          "text": "结束对话",
+          "nextNodeId": "END",
+          "clueToAdd": null,
+          "requiredClueId": null
+        }
+      ]
+    },
+    
+    "ask_sound": {
+      "speaker": "赫伯德太太",
+      "text": "我...我确实听到了什么。大概凌晨1点左右，我听到隔壁有说话声，然后是什么东西倒地的声音。",
+      "portrait": "mrs_hubbard_normal",
+      "options": [
+        {
+          "text": "继续",
+          "nextNodeId": "start",
+          "clueToAdd": "深夜的声音",
+          "requiredClueId": null
+        }
+      ]
+    },
+    
+    "ask_know": {
+      "speaker": "赫伯德太太",
+      "text": "不认识！从未见过！",
+      "portrait": "mrs_hubbard_lying",
+      "options": [
+        {
+          "text": "继续",
+          "nextNodeId": "start",
+          "clueToAdd": "她在说谎",
+          "requiredClueId": null
+        }
+      ]
+    },
+    
+    "ask_alone": {
+      "speaker": "赫伯德太太",
+      "text": "我女儿本要陪我，但临时有事来不了。我一个老太太，有什么好怕的？",
+      "portrait": "mrs_hubbard_normal",
+      "options": [
+        {
+          "text": "继续",
+          "nextNodeId": "start",
+          "clueToAdd": null,
+          "requiredClueId": null
+        }
+      ]
+    },
+    
+    "ask_photo": {
+      "speaker": "赫伯德太太",
+      "text": "（表情凝固了一瞬）不...没见过...",
+      "portrait": "mrs_hubbard_shocked",
+      "options": [
+        {
+          "text": "继续",
+          "nextNodeId": "start",
+          "clueToAdd": "明显的紧张",
+          "requiredClueId": null
+        }
+      ]
+    },
+    
+    "evidence_menu": {
+      "speaker": "赫伯德太太",
+      "text": "你要给我看什么？",
+      "portrait": "mrs_hubbard_nervous",
+      "options": [
+        {
+          "text": "【出示：带血的匕首】",
+          "nextNodeId": "evidence_dagger",
+          "clueToAdd": null,
+          "requiredClueId": null
+        },
+        {
+          "text": "【出示：烧焦的纸条】",
+          "nextNodeId": "evidence_paper",
+          "clueToAdd": null,
+          "requiredClueId": null
+        },
+        {
+          "text": "【出示：打翻的酒杯】",
+          "nextNodeId": "evidence_glass",
+          "clueToAdd": null,
+          "requiredClueId": null
+        },
+        {
+          "text": "返回",
+          "nextNodeId": "start",
+          "clueToAdd": null,
+          "requiredClueId": null
+        }
+      ]
+    },
+    
+    "evidence_dagger": {
+      "speaker": "赫伯德太太",
+      "text": "天哪！这...这把刀我从来没见过！太可怕了！",
+      "portrait": "mrs_hubbard_panicked",
+      "options": [
+        {
+          "text": "继续",
+          "nextNodeId": "evidence_menu",
+          "clueToAdd": null,
+          "requiredClueId": null
+        }
+      ]
+    },
+    
+    "evidence_paper": {
+      "speaker": "赫伯德太太",
+      "text": "这是什么？烧焦的纸？我看不懂...跟我有什么关系？",
+      "portrait": "mrs_hubbard_confused",
+      "options": [
+        {
+          "text": "继续",
+          "nextNodeId": "evidence_menu",
+          "clueToAdd": null,
+          "requiredClueId": null
+        }
+      ]
+    },
+    
+    "evidence_glass": {
+      "speaker": "赫伯德太太",
+      "text": "（脸色发白）这个酒杯...上面有口红印...但这不是我的！我...我不知道你在说什么...",
+      "portrait": "mrs_hubbard_panicked",
+      "options": [
+        {
+          "text": "结束对话",
+          "nextNodeId": "END",
+          "clueToAdd": "她去过现场",
+          "requiredClueId": null
+        }
+      ]
+    }
+  }
+}
