@@ -5,6 +5,11 @@ public class HoverHintTrigger : MonoBehaviour, IPointerEnterHandler, IPointerExi
 {
     [TextArea] public string hint = "";
 
+    public void SetHint(string newHint)
+    {
+        hint = newHint;
+    }
+
     public void OnPointerEnter(PointerEventData eventData)
     {
         if (HoverHintUI.Instance != null && !string.IsNullOrEmpty(hint))

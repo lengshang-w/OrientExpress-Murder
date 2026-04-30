@@ -5,11 +5,14 @@ using UnityEngine.UI;
 public class RatchettTableSceneController : MonoBehaviour
 {
     [SerializeField] private string cabinSceneName = SceneLoader.SCENE_CRIME_SCENE;
+    [SerializeField] private string exhaustedHint = "没有什么值得注意的了";
+    private HoverHintTrigger burnedPaperHintTrigger;
 
     void Start()
     {
-        AutoBindButton("Hotspot_BurnedPaper_Button", OnBurnedPaperClicked, "查看烧焦的纸条碎片");
+        burnedPaperHintTrigger = AutoBindButton("Hotspot_BurnedPaper_Button", OnBurnedPaperClicked, "点击查看");
         AutoBindButton("Hotspot_Back_Button", OnBackToCabinClicked, "返回包厢");
+        RefreshHintState();
     }
 
     public void OnBurnedPaperClicked()
@@ -22,6 +25,7 @@ public class RatchettTableSceneController : MonoBehaviour
 
         EvidenceManager.Instance.AddClue(EvidenceIds.BURNED_PAPER);
         TryMarkCrimeSceneFinished();
+        RefreshHintState();
     }
 
     public void OnBackToCabinClicked()
@@ -57,20 +61,20 @@ public class RatchettTableSceneController : MonoBehaviour
         }
     }
 
-    private void AutoBindButton(string buttonName, UnityEngine.Events.UnityAction callback, string hint)
+    private HoverHintTrigger AutoBindButton(string buttonName, UnityEngine.Events.UnityAction callback, string hint)
     {
         GameObject buttonObject = GameObject.Find(buttonName);
         if (buttonObject == null)
         {
             Debug.LogWarning($"RatchettTableSceneController: 找不到按钮 {buttonName}");
-            return;
+            return null;
         }
 
         Button button = buttonObject.GetComponent<Button>();
         if (button == null)
         {
             Debug.LogWarning($"RatchettTableSceneController: 对象 {buttonName} 没有 Button 组件");
-            return;
+            return null;
         }
 
         button.onClick.RemoveListener(callback);
@@ -82,5 +86,16 @@ public class RatchettTableSceneController : MonoBehaviour
             trigger = buttonObject.AddComponent<HoverHintTrigger>();
         }
         trigger.hint = hint;
+        return trigger;
+    }
+
+    private void RefreshHintState()
+    {
+        if (burnedPaperHintTrigger == null || EvidenceManager.Instance == null)
+        {
+            return;
+        }
+
+        burnedPaperHintTrigger.SetHint(EvidenceManager.Instance.HasClue(EvidenceIds.BURNED_PAPER) ? exhaustedHint : "点击查看");
     }
 }

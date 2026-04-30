@@ -6,26 +6,34 @@ public class RatchettCabinSceneController : MonoBehaviour
 {
     [SerializeField] private string tableSceneName = SceneLoader.SCENE_RATCHETT_TABLE;
     [SerializeField] private string corridorSceneName = SceneLoader.SCENE_TRAIN_CORRIDOR;
+    [SerializeField] private string exhaustedHint = "没有什么值得注意的了";
+
+    private HoverHintTrigger bodyHintTrigger;
+    private HoverHintTrigger floorHintTrigger;
+    private HoverHintTrigger tableHintTrigger;
 
     void Start()
     {
-        AutoBindButton("Hotspot_Body_Button", OnBodyClicked, "查看雷切特的尸体");
-        AutoBindButton("Hotspot_Floor_Button", OnFloorClicked, "查看地板上的痕迹");
-        AutoBindButton("Hotspot_Table_Button", OnTableClicked, "查看桌面物品");
+        bodyHintTrigger = AutoBindButton("Hotspot_Body_Button", OnBodyClicked, "点击查看");
+        floorHintTrigger = AutoBindButton("Hotspot_Floor_Button", OnFloorClicked, "点击查看");
+        tableHintTrigger = AutoBindButton("Hotspot_Table_Button", OnTableClicked, "点击查看");
         AutoBindButton("Hotspot_Leave_Button", OnLeaveCabinClicked, "离开房间", false);
+        RefreshHintStates();
     }
 
     public void OnBodyClicked()
     {
-        AddEvidence(EvidenceIds.KNIFE_WOUND);
-        AddEvidence(EvidenceIds.DAGGER);
+        // 同一调查点位可包含多条证据：每次点击只收集一条，避免一次点击塞入多条线索
+        AddFirstMissingEvidence(EvidenceIds.KNIFE_WOUND, EvidenceIds.DAGGER);
         TryMarkCrimeSceneFinished();
+        RefreshHintStates();
     }
 
     public void OnFloorClicked()
     {
         AddEvidence(EvidenceIds.H_HANDKERCHIEF);
         TryMarkCrimeSceneFinished();
+        RefreshHintStates();
     }
 
     public void OnTableClicked()
@@ -47,6 +55,28 @@ public class RatchettCabinSceneController : MonoBehaviour
         }
 
         EvidenceManager.Instance.AddClue(evidenceId);
+    }
+
+    private void AddFirstMissingEvidence(params string[] evidenceIds)
+    {
+        if (EvidenceManager.Instance == null || evidenceIds == null)
+        {
+            return;
+        }
+
+        foreach (string evidenceId in evidenceIds)
+        {
+            if (string.IsNullOrEmpty(evidenceId))
+            {
+                continue;
+            }
+
+            if (!EvidenceManager.Instance.HasClue(evidenceId))
+            {
+                EvidenceManager.Instance.AddClue(evidenceId);
+                return;
+            }
+        }
     }
 
     private void TryMarkCrimeSceneFinished()
@@ -82,7 +112,7 @@ public class RatchettCabinSceneController : MonoBehaviour
         }
     }
 
-    private void AutoBindButton(string buttonName, UnityEngine.Events.UnityAction callback, string hint, bool required = true)
+    private HoverHintTrigger AutoBindButton(string buttonName, UnityEngine.Events.UnityAction callback, string hint, bool required = true)
     {
         GameObject buttonObject = GameObject.Find(buttonName);
         if (buttonObject == null)
@@ -91,7 +121,7 @@ public class RatchettCabinSceneController : MonoBehaviour
             {
                 Debug.LogWarning($"RatchettCabinSceneController: 找不到按钮 {buttonName}");
             }
-            return;
+            return null;
         }
 
         Button button = buttonObject.GetComponent<Button>();
@@ -101,7 +131,7 @@ public class RatchettCabinSceneController : MonoBehaviour
             {
                 Debug.LogWarning($"RatchettCabinSceneController: 对象 {buttonName} 没有 Button 组件");
             }
-            return;
+            return null;
         }
 
         button.onClick.RemoveListener(callback);
@@ -113,5 +143,31 @@ public class RatchettCabinSceneController : MonoBehaviour
             trigger = buttonObject.AddComponent<HoverHintTrigger>();
         }
         trigger.hint = hint;
+        return trigger;
+    }
+
+    private void RefreshHintStates()
+    {
+        if (EvidenceManager.Instance == null)
+        {
+            return;
+        }
+
+        bool bodyDone = EvidenceManager.Instance.HasClue(EvidenceIds.KNIFE_WOUND) && EvidenceManager.Instance.HasClue(EvidenceIds.DAGGER);
+        bool floorDone = EvidenceManager.Instance.HasClue(EvidenceIds.H_HANDKERCHIEF);
+        bool tableDone = EvidenceManager.Instance.HasClue(EvidenceIds.BURNED_PAPER);
+
+        if (bodyHintTrigger != null)
+        {
+            bodyHintTrigger.SetHint(bodyDone ? exhaustedHint : "点击查看");
+        }
+        if (floorHintTrigger != null)
+        {
+            floorHintTrigger.SetHint(floorDone ? exhaustedHint : "点击查看");
+        }
+        if (tableHintTrigger != null)
+        {
+            tableHintTrigger.SetHint(tableDone ? exhaustedHint : "点击查看");
+        }
     }
 }

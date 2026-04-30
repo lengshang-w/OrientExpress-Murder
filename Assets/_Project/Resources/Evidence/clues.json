@@ -1,0 +1,53 @@
+{
+  "clues": [
+    {
+      "id": "ratchett_dagger",
+      "type": "physical",
+      "name": "凶器匕首",
+      "description": "一把带血的厨房用刀，刀刃上有血迹。",
+      "icon": "icon_dagger",
+      "foundLocation": "雷切特包厢·地板上"
+    },
+    {
+      "id": "burned_paper_fragment",
+      "type": "physical",
+      "name": "烧焦的纸条",
+      "description": "在烟灰缸里发现的烧焦纸片碎片，拼凑后显示：'...记住黛西·阿姆斯特朗...'",
+      "icon": "icon_burnt_paper",
+      "foundLocation": "雷切特包厢·烟灰缸里"
+    },
+    {
+      "id": "ratchett_knife_wound",
+      "type": "physical",
+      "name": "雷切特身上的刀伤",
+      "description": "尸体身上有多处深浅不一的刺伤，疑似多人参与行凶。",
+      "icon": "icon_knife_wound",
+      "foundLocation": "雷切特包厢·尸体"
+    },
+    {
+      "id": "h_handkerchief",
+      "type": "physical",
+      "name": "带H的手帕",
+      "description": "地板上发现的女士手帕，角落绣有字母 H。",
+      "icon": "icon_handkerchief_h",
+      "foundLocation": "雷切特包厢·地板"
+    },
+    {
+      "id": "armstrong_case_connection",
+      "type": "inference",
+      "name": "阿姆斯特朗案关联",
+      "description": "手帕字母与烧焦纸条共同指向阿姆斯特朗案相关人物。",
+      "icon": "icon_merge_case",
+      "foundLocation": "问询与物证自动整理"
+    }
+  ],
+  "syntheses": [
+    {
+      "outputId": "armstrong_case_connection",
+      "requiresAll": [
+        "h_handkerchief",
+        "burned_paper_fragment"
+      ]
+    }
+  ]
+}

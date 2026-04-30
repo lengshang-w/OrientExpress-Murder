@@ -8,13 +8,15 @@ public class EvidenceManager : MonoBehaviour
 
     [SerializeField] private List<string> collectedClues = new List<string>();
     private readonly HashSet<string> collectedSet = new HashSet<string>();
-    private readonly Dictionary<string, string> displayNameMap = new Dictionary<string, string>()
+    private readonly Dictionary<string, ClueDefinition> clueLookup = new Dictionary<string, ClueDefinition>();
+    private readonly List<ClueSynthesisRule> synthesisRules = new List<ClueSynthesisRule>();
+    private const string CLUE_DATABASE_PATH = "Evidence/clues";
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void AutoBootstrap()
     {
-        { EvidenceIds.KNIFE_WOUND, "🩸 雷切特身上的刀伤" },
-        { EvidenceIds.DAGGER, "🔪 匕首" },
-        { EvidenceIds.H_HANDKERCHIEF, "🧣 地板上带H的手帕" },
-        { EvidenceIds.BURNED_PAPER, "📄 烟灰缸旁烧焦的纸条碎片" },
-    };
+        EnsureInstance();
+    }
 
     void Awake()
     {
@@ -22,12 +24,32 @@ public class EvidenceManager : MonoBehaviour
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            LoadClueDatabase();
             RebuildCollectedSet();
         }
         else
         {
             Destroy(gameObject);
         }
+    }
+
+    public static EvidenceManager EnsureInstance()
+    {
+        if (Instance != null)
+        {
+            return Instance;
+        }
+
+        EvidenceManager existing = FindObjectOfType<EvidenceManager>();
+        if (existing != null)
+        {
+            Instance = existing;
+            return Instance;
+        }
+
+        GameObject go = new GameObject("EvidenceManager");
+        Instance = go.AddComponent<EvidenceManager>();
+        return Instance;
     }
 
     public bool AddClue(string clueId)
@@ -44,10 +66,27 @@ public class EvidenceManager : MonoBehaviour
 
         collectedSet.Add(clueId);
         collectedClues.Add(clueId);
-        Debug.Log($"获得线索：{GetClueDisplayName(clueId)}");
+        string clueName = GetClueDisplayName(clueId);
+        Debug.Log($"获得线索：{clueName}");
+        if (HoverHintUI.Instance != null)
+        {
+            HoverHintUI.Instance.ShowTemporaryHint($"获得证据：{clueName}", 1.5f);
+        }
 
-        // 触发UI更新事件
+        TryApplySynthesisRules();
         OnEvidenceUpdated?.Invoke();
+        return true;
+    }
+
+    public bool RemoveClue(string clueId)
+    {
+        if (string.IsNullOrEmpty(clueId) || !collectedSet.Contains(clueId))
+        {
+            return false;
+        }
+
+        collectedSet.Remove(clueId);
+        collectedClues.Remove(clueId);
         return true;
     }
 
@@ -59,6 +98,22 @@ public class EvidenceManager : MonoBehaviour
     public List<string> GetAllClues()
     {
         return new List<string>(collectedClues);
+    }
+
+    public List<string> GetCluesByType(string type)
+    {
+        List<string> result = new List<string>();
+        foreach (string clueId in collectedClues)
+        {
+            ClueDefinition clue = GetClueDefinition(clueId);
+            string clueType = clue != null && !string.IsNullOrEmpty(clue.type) ? clue.type : ClueTypes.PHYSICAL;
+            if (clueType == type)
+            {
+                result.Add(clueId);
+            }
+        }
+
+        return result;
     }
 
     public bool HasAllClues(params string[] clueIds)
@@ -81,7 +136,29 @@ public class EvidenceManager : MonoBehaviour
 
     public string GetClueDisplayName(string clueId)
     {
-        return displayNameMap.TryGetValue(clueId, out string displayName) ? displayName : clueId;
+        if (clueLookup.TryGetValue(clueId, out ClueDefinition clue))
+        {
+            return string.IsNullOrEmpty(clue.name) ? clueId : clue.name;
+        }
+
+        return clueId;
+    }
+
+    public ClueDefinition GetClueDefinition(string clueId)
+    {
+        clueLookup.TryGetValue(clueId, out ClueDefinition clue);
+        return clue;
+    }
+
+    public Sprite GetClueIcon(string clueId)
+    {
+        ClueDefinition clue = GetClueDefinition(clueId);
+        if (clue == null || string.IsNullOrEmpty(clue.icon))
+        {
+            return null;
+        }
+
+        return Resources.Load<Sprite>($"Clues/Icons/{clue.icon}");
     }
 
     private void RebuildCollectedSet()
@@ -96,5 +173,124 @@ public class EvidenceManager : MonoBehaviour
         }
     }
 
+    private void LoadClueDatabase()
+    {
+        clueLookup.Clear();
+        TextAsset jsonFile = Resources.Load<TextAsset>(CLUE_DATABASE_PATH);
+        if (jsonFile == null)
+        {
+            Debug.LogWarning($"EvidenceManager: 找不到线索数据库 Resources/{CLUE_DATABASE_PATH}.json");
+            return;
+        }
+
+        ClueDatabase database = JsonUtility.FromJson<ClueDatabase>(jsonFile.text);
+        if (database == null || database.clues == null)
+        {
+            Debug.LogWarning("EvidenceManager: 线索数据库解析失败或为空。");
+            return;
+        }
+
+        foreach (ClueDefinition clue in database.clues)
+        {
+            if (clue == null || string.IsNullOrEmpty(clue.id))
+            {
+                continue;
+            }
+            clueLookup[clue.id] = clue;
+        }
+
+        synthesisRules.Clear();
+        if (database.syntheses != null)
+        {
+            foreach (ClueSynthesisRule rule in database.syntheses)
+            {
+                if (rule == null || string.IsNullOrEmpty(rule.outputId) || rule.requiresAll == null || rule.requiresAll.Count == 0)
+                {
+                    continue;
+                }
+                synthesisRules.Add(rule);
+            }
+        }
+    }
+
+    private void TryApplySynthesisRules()
+    {
+        bool changed = true;
+        while (changed)
+        {
+            changed = false;
+            foreach (ClueSynthesisRule rule in synthesisRules)
+            {
+                if (collectedSet.Contains(rule.outputId))
+                {
+                    continue;
+                }
+
+                bool allPresent = true;
+                foreach (string requiredId in rule.requiresAll)
+                {
+                    if (!collectedSet.Contains(requiredId))
+                    {
+                        allPresent = false;
+                        break;
+                    }
+                }
+
+                if (!allPresent)
+                {
+                    continue;
+                }
+
+                // 合并后删除原线索，只保留新线索 C
+                foreach (string requiredId in rule.requiresAll)
+                {
+                    RemoveClue(requiredId);
+                }
+
+                collectedSet.Add(rule.outputId);
+                collectedClues.Add(rule.outputId);
+                string mergedName = GetClueDisplayName(rule.outputId);
+                Debug.Log($"线索自动整理为：{mergedName}");
+                if (HoverHintUI.Instance != null)
+                {
+                    HoverHintUI.Instance.ShowTemporaryHint($"自动整理：{mergedName}", 1.8f);
+                }
+                changed = true;
+                break;
+            }
+        }
+    }
+
     public System.Action OnEvidenceUpdated;
+}
+
+[System.Serializable]
+public class ClueDefinition
+{
+    public string id;
+    public string type;
+    public string name;
+    public string description;
+    public string icon;
+    public string foundLocation;
+}
+
+[System.Serializable]
+public class ClueSynthesisRule
+{
+    public string outputId;
+    public List<string> requiresAll;
+}
+
+[System.Serializable]
+public class ClueDatabase
+{
+    public List<ClueDefinition> clues;
+    public List<ClueSynthesisRule> syntheses;
+}
+
+public static class ClueTypes
+{
+    public const string PHYSICAL = "physical";
+    public const string INFERENCE = "inference";
 }
