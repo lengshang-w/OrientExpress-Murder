@@ -55,6 +55,7 @@ public class RatchettCabinSceneController : MonoBehaviour
         }
 
         EvidenceManager.Instance.AddClue(evidenceId);
+        DetectiveNotebookManager.EnsureInstance().AddEvidence(evidenceId);
     }
 
     private void AddFirstMissingEvidence(params string[] evidenceIds)
@@ -74,6 +75,7 @@ public class RatchettCabinSceneController : MonoBehaviour
             if (!EvidenceManager.Instance.HasClue(evidenceId))
             {
                 EvidenceManager.Instance.AddClue(evidenceId);
+                DetectiveNotebookManager.EnsureInstance().AddEvidence(evidenceId);
                 return;
             }
         }

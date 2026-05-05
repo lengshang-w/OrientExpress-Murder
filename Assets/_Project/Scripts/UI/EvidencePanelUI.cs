@@ -1,14 +1,15 @@
-using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
 
 public class EvidencePanelUI : MonoBehaviour
 {
     public enum EvidenceTab
     {
         Physical,
+        Testimony,
+        Doubt,
         Inference
     }
 
@@ -21,14 +22,18 @@ public class EvidencePanelUI : MonoBehaviour
     public GameObject evidencePanel;
     public TMP_Text clueDetailText;
     public Image clueDetailIcon;
+
     [Header("Category")]
     [SerializeField] private EvidenceTab currentTab = EvidenceTab.Physical;
 
-    void Start()
+    private DetectiveNotebookManager notebookManager;
+
+    private void Start()
     {
-        if (EvidenceManager.Instance != null)
+        notebookManager = DetectiveNotebookManager.EnsureInstance();
+        if (notebookManager != null)
         {
-            EvidenceManager.Instance.OnEvidenceUpdated += RefreshEvidenceList;
+            notebookManager.OnNotebookUpdated += RefreshEvidenceList;
         }
 
         if (evidenceToggleButton != null)
@@ -42,15 +47,14 @@ public class EvidencePanelUI : MonoBehaviour
             evidencePanel.SetActive(false);
         }
 
-        if (clueDetailText != null)
+        HideClueDetail();
+    }
+
+    private void OnDestroy()
+    {
+        if (notebookManager != null)
         {
-            clueDetailText.text = "";
-            clueDetailText.gameObject.SetActive(false);
-        }
-        if (clueDetailIcon != null)
-        {
-            clueDetailIcon.enabled = false;
-            clueDetailIcon.gameObject.SetActive(false);
+            notebookManager.OnNotebookUpdated -= RefreshEvidenceList;
         }
     }
 
@@ -65,90 +69,205 @@ public class EvidencePanelUI : MonoBehaviour
         if (evidencePanel.activeSelf)
         {
             RefreshEvidenceList();
-            HideClueDetail();
         }
-        else
-        {
-            HideClueDetail();
-        }
+        HideClueDetail();
     }
 
     public void RefreshEvidenceList()
     {
-        if (EvidenceManager.Instance == null)
+        if (notebookManager == null)
+        {
+            notebookManager = DetectiveNotebookManager.EnsureInstance();
+        }
+
+        if (notebookManager == null || evidenceContainer == null || evidenceSlotPrefab == null)
         {
             return;
         }
 
-        // 清空旧内容
         foreach (Transform child in evidenceContainer)
+        {
             Destroy(child.gameObject);
+        }
 
-        List<string> clueIds = currentTab == EvidenceTab.Physical
-            ? EvidenceManager.Instance.GetCluesByType(ClueTypes.PHYSICAL)
-            : EvidenceManager.Instance.GetCluesByType(ClueTypes.INFERENCE);
-
-        foreach (string clueId in clueIds)
+        EvidenceTab tab = NormalizeTab(currentTab);
+        List<string> itemIds = GetItemIdsForTab(tab);
+        foreach (string itemId in itemIds)
         {
             GameObject slot = Instantiate(evidenceSlotPrefab, evidenceContainer);
-
             EvidenceSlotUI slotUI = slot.GetComponent<EvidenceSlotUI>();
             if (slotUI != null)
             {
-                slotUI.Init(clueId, this);
+                slotUI.Init(itemId, tab, this);
                 continue;
             }
 
             TMP_Text tmpText = slot.GetComponentInChildren<TMP_Text>();
             if (tmpText != null)
             {
-                tmpText.text = GetClueDisplayName(clueId);
+                tmpText.text = GetNotebookDisplayName(itemId, tab);
             }
         }
     }
 
     public void ShowPhysicalTab()
     {
-        currentTab = EvidenceTab.Physical;
-        RefreshEvidenceList();
-        HideClueDetail();
+        SetTab(EvidenceTab.Physical);
+    }
+
+    public void ShowTestimonyTab()
+    {
+        SetTab(EvidenceTab.Testimony);
+    }
+
+    public void ShowDoubtTab()
+    {
+        SetTab(EvidenceTab.Doubt);
     }
 
     public void ShowInferenceTab()
     {
-        currentTab = EvidenceTab.Inference;
-        RefreshEvidenceList();
-        HideClueDetail();
+        SetTab(EvidenceTab.Doubt);
     }
 
     public void ShowClueDetail(string clueId)
     {
-        if (EvidenceManager.Instance == null)
+        ShowNotebookDetail(clueId, NormalizeTab(currentTab));
+    }
+
+    public void ShowNotebookDetail(string itemId, EvidenceTab tab)
+    {
+        if (notebookManager == null)
+        {
+            notebookManager = DetectiveNotebookManager.EnsureInstance();
+        }
+
+        if (notebookManager == null)
         {
             return;
         }
 
-        ClueDefinition clue = EvidenceManager.Instance.GetClueDefinition(clueId);
+        EvidenceTab normalizedTab = NormalizeTab(tab);
+        if (normalizedTab == EvidenceTab.Physical)
+        {
+            ShowEvidenceDetail(itemId);
+        }
+        else if (normalizedTab == EvidenceTab.Testimony)
+        {
+            ShowTestimonyDetail(itemId);
+        }
+        else
+        {
+            ShowDoubtDetail(itemId);
+        }
+    }
+
+    private void SetTab(EvidenceTab tab)
+    {
+        currentTab = tab;
+        RefreshEvidenceList();
+        HideClueDetail();
+    }
+
+    private List<string> GetItemIdsForTab(EvidenceTab tab)
+    {
+        if (tab == EvidenceTab.Physical)
+        {
+            return notebookManager.GetUnlockedEvidenceIds();
+        }
+
+        if (tab == EvidenceTab.Testimony)
+        {
+            return notebookManager.GetUnlockedTestimonyIds();
+        }
+
+        return notebookManager.GetUnlockedDoubtIds();
+    }
+
+    private string GetNotebookDisplayName(string itemId, EvidenceTab tab)
+    {
+        if (tab == EvidenceTab.Physical)
+        {
+            PhysicalEvidenceDefinition item = notebookManager.GetCurrentEvidence(itemId);
+            return item != null && !string.IsNullOrEmpty(item.name) ? item.name : itemId;
+        }
+
+        if (tab == EvidenceTab.Testimony)
+        {
+            TestimonyDefinition item = notebookManager.GetCurrentTestimony(itemId);
+            return item != null && !string.IsNullOrEmpty(item.name) ? item.name : itemId;
+        }
+
+        DoubtDefinition doubt = notebookManager.GetCurrentDoubt(itemId);
+        return doubt != null && !string.IsNullOrEmpty(doubt.name) ? doubt.name : itemId;
+    }
+
+    private void ShowEvidenceDetail(string itemId)
+    {
+        PhysicalEvidenceDefinition item = notebookManager.GetCurrentEvidence(itemId);
         if (clueDetailText != null)
         {
             clueDetailText.gameObject.SetActive(true);
-            if (clue == null)
+            clueDetailText.text = item == null
+                ? itemId
+                : $"{item.name}\n{item.description}\n发现地点：{item.foundLocation}";
+        }
+
+        SetDetailIcon(item != null ? item.icon : string.Empty);
+    }
+
+    private void ShowTestimonyDetail(string itemId)
+    {
+        TestimonyDefinition item = notebookManager.GetCurrentTestimony(itemId);
+        if (clueDetailText != null)
+        {
+            clueDetailText.gameObject.SetActive(true);
+            if (item == null)
             {
-                clueDetailText.text = clueId;
+                clueDetailText.text = itemId;
             }
             else
             {
-                clueDetailText.text = $"{clue.name}\n{clue.description}\n发现地点：{clue.foundLocation}";
+                clueDetailText.text =
+                    $"{item.name}\n说话人：{item.speakerName}\n{item.summary}\n原话：{item.originalText}\n来源：{item.source}";
             }
         }
 
-        if (clueDetailIcon != null)
+        SetDetailIcon(string.Empty);
+    }
+
+    private void ShowDoubtDetail(string itemId)
+    {
+        DoubtDefinition item = notebookManager.GetCurrentDoubt(itemId);
+        if (clueDetailText != null)
         {
-            Sprite icon = EvidenceManager.Instance.GetClueIcon(clueId);
-            clueDetailIcon.sprite = icon;
-            clueDetailIcon.enabled = icon != null;
-            clueDetailIcon.gameObject.SetActive(icon != null);
+            clueDetailText.gameObject.SetActive(true);
+            if (item == null)
+            {
+                clueDetailText.text = itemId;
+            }
+            else
+            {
+                string status = item.resolved ? "已解决" : "未解决";
+                string conclusion = string.IsNullOrEmpty(item.finalConclusion) ? "" : $"\n结论：{item.finalConclusion}";
+                clueDetailText.text = $"{item.name}\n状态：{status}\n问题：{item.question}\n{item.description}{conclusion}";
+            }
         }
+
+        SetDetailIcon(string.Empty);
+    }
+
+    private void SetDetailIcon(string iconId)
+    {
+        if (clueDetailIcon == null)
+        {
+            return;
+        }
+
+        Sprite icon = string.IsNullOrEmpty(iconId) ? null : Resources.Load<Sprite>($"Clues/Icons/{iconId}");
+        clueDetailIcon.sprite = icon;
+        clueDetailIcon.enabled = icon != null;
+        clueDetailIcon.gameObject.SetActive(icon != null);
     }
 
     private void HideClueDetail()
@@ -167,13 +286,8 @@ public class EvidencePanelUI : MonoBehaviour
         }
     }
 
-    string GetClueDisplayName(string clueId)
+    private EvidenceTab NormalizeTab(EvidenceTab tab)
     {
-        if (EvidenceManager.Instance != null)
-        {
-            return EvidenceManager.Instance.GetClueDisplayName(clueId);
-        }
-
-        return clueId;
+        return tab == EvidenceTab.Inference ? EvidenceTab.Doubt : tab;
     }
 }

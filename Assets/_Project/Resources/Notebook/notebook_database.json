@@ -1,0 +1,66 @@
+{
+  "evidence": [
+    {
+      "id": "ratchett_dagger",
+      "type": "physical",
+      "name": "凶器匕首",
+      "description": "一把带血的厨房用刀，刀刃上有血迹。",
+      "foundLocation": "雷切特包厢·地板上",
+      "icon": "icon_dagger",
+      "updates": []
+    },
+    {
+      "id": "burned_paper_fragment",
+      "type": "physical",
+      "name": "烧焦纸片",
+      "description": "在雷切特包厢的烟灰缸里发现的烧焦纸片。",
+      "foundLocation": "雷切特包厢·烟灰缸",
+      "icon": "icon_burnt_paper",
+      "updates": [
+        {
+          "stageId": "mentions_daisy_armstrong",
+          "description": "纸片残留文字中可以辨认出“黛西·阿姆斯特朗”。"
+        }
+      ]
+    },
+    {
+      "id": "ratchett_knife_wound",
+      "type": "physical",
+      "name": "雷切特身上的刀伤",
+      "description": "尸体身上有多处深浅不一的刺伤，疑似多人参与行凶。",
+      "foundLocation": "雷切特包厢·尸体",
+      "icon": "icon_knife_wound",
+      "updates": []
+    },
+    {
+      "id": "h_handkerchief",
+      "type": "physical",
+      "name": "带H的手帕",
+      "description": "地板上发现的女士手帕，角落绣有字母 H。",
+      "foundLocation": "雷切特包厢·地板",
+      "icon": "icon_handkerchief_h",
+      "updates": []
+    }
+  ],
+  "testimonies": [],
+  "doubts": [
+    {
+      "id": "armstrong_case_connection",
+      "type": "doubt",
+      "name": "阿姆斯特朗案关联",
+      "question": "雷切特与阿姆斯特朗案是否有关？",
+      "description": "目前只有零散迹象指向阿姆斯特朗案，还不足以形成结论。",
+      "finalConclusion": "",
+      "resolved": false,
+      "updates": [
+        {
+          "stageId": "paper_mentions_daisy",
+          "question": "烧焦纸片为什么提到黛西·阿姆斯特朗？",
+          "description": "烧焦纸片上的名字说明雷切特遇害可能并非普通仇杀，而与阿姆斯特朗案有关。",
+          "finalConclusion": "雷切特的真实身份和阿姆斯特朗案之间很可能存在关键联系。",
+          "resolved": true
+        }
+      ]
+    }
+  ]
+}

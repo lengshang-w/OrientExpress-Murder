@@ -24,6 +24,7 @@ public class RatchettTableSceneController : MonoBehaviour
         }
 
         EvidenceManager.Instance.AddClue(EvidenceIds.BURNED_PAPER);
+        DetectiveNotebookManager.EnsureInstance().AddEvidence(EvidenceIds.BURNED_PAPER);
         TryMarkCrimeSceneFinished();
         RefreshHintState();
     }
