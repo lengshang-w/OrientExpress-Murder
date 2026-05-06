@@ -151,7 +151,64 @@ MeetsRequirements(NotebookRequirements requirements)
 
 `DialogueData.cs` 已经扩展出新字段，但旧字段仍保留，以保证现有 JSON 能继续解析。
 
-### 普通对话节点
+### 外层结构
+
+新对话 JSON 推荐使用“剧情段落”语义，而不是旧的“角色对话”语义。
+
+```json
+{
+  "sceneId": "opening",
+  "startNodeId": "node1",
+  "nodes": []
+}
+```
+
+规则：
+
+- `sceneId`：当前对话文件的剧情段落 ID，通常与文件名一致，例如 `opening.json` 对应 `opening`。
+- `startNodeId`：进入该对话后播放的第一个节点。
+- `nodes`：节点列表。
+- 旧字段 `characterId`、`characterName`、`defaultPortrait` 暂时仍可解析，但新 JSON 不推荐继续使用。
+
+### 节点字段规则
+
+普通节点只写需要用到的字段，不需要把所有字段都写出来。
+
+必填字段：
+
+- `id`
+- `node.nodeType`
+- `node.speakerCharacterId`
+- `node.speakerName`
+- `node.text`
+- `node.nextNodeId` 或 `node.options`
+
+按需字段：
+
+- 有人物显示时写 `stage`
+- 有额外图片时写 `presentedImage`
+- 有点击亮点时写 `hotspots`
+- 有获得或更新内容时写 `rewards`
+- 有分支选项时写 `options`
+
+字段省略是合法的。Unity 的 JSON 解析会把缺失字段读成 `null` 或默认值，当前代码已经对 `rewards`、`hotspots`、`options` 等字段做了空值处理。
+
+### 普通对话节点最小写法
+
+```json
+{
+  "id": "node1",
+  "node": {
+    "nodeType": "dialogue",
+    "speakerCharacterId": "poirot",
+    "speakerName": "波洛",
+    "text": "你了解得正确，先生。",
+    "nextNodeId": "node2"
+  }
+}
+```
+
+### 普通对话节点：有人物显示
 
 ```json
 {
@@ -171,14 +228,7 @@ MeetsRequirements(NotebookRequirements requirements)
           "portrait": "pierre_anxious"
         }
       ]
-    },
-    "presentedImage": {
-      "imageId": "",
-      "position": "center"
-    },
-    "hotspots": [],
-    "rewards": {},
-    "options": []
+    }
   }
 }
 ```
@@ -308,6 +358,9 @@ MeetsRequirements(NotebookRequirements requirements)
 - `DialogueManager` 已接入 `presentedImage` 的运行时显示逻辑。
 - `DialogueManager` 已接入普通对话 `hotspots` 和 `nodeType: "notice"` 的点击跳转逻辑。
 - `EvidencePanelUI` 已升级为侦探笔记列表逻辑，可显示物证、证词、疑点三类。
+- 侦探笔记按钮会在玩家首次获得任意物证、证词或疑点后出现；物证、证词、疑点 Tab 会在对应类别首次有条目后显示。
+- 运行时会优先加载 `Resources/UI/DetectiveNotebookRoot.prefab` 作为正式侦探笔记 UI；找不到该 Prefab 时才会生成基础兜底 UI。
+- 侦探笔记打开时会阻止对话点击推进；点击侦探笔记按钮或面板区域时，也不会被 `DialogueManager` 当作继续对话的点击。
 - 雷切特包厢和桌面调查脚本已同步把获得的物证写入 `DetectiveNotebookManager`。
 - 旧 `clueToAdd / requiredClueId` 仍然兼容。
 
@@ -339,3 +392,12 @@ MeetsRequirements(NotebookRequirements requirements)
 2. 为 `presentedImage` 和 `hotspots` 制作正式 UI 样式并在 Inspector 中绑定。
 3. 逐步迁移 `opening2.json`、`mrs_hubbard.json`、`count_andrenyi.json`。
 4. 继续将其他场景调查脚本从 `EvidenceManager.AddClue` 迁移到 `DetectiveNotebookManager.AddEvidence` 或 `ApplyRewards`。
+
+## UI 点击阻塞说明
+
+当前为了避免玩家查看侦探笔记时误跳过对话，`DialogueManager` 会在推进对话前检查：
+
+- 侦探笔记面板是否打开。
+- 鼠标是否点击在侦探笔记按钮或面板的 `RectTransform` 区域内。
+
+这是一种轻量实现，适合当前 `Screen Space Overlay` 的侦探笔记 UI。后续如果出现更多需要阻止对话推进的界面，例如设置菜单、存档菜单、证据大图、察觉图层或弹窗，建议抽出统一的 `UIInputBlocker`，用 EventSystem/UI Raycast 统一判断“这次点击是否应该被 UI 吃掉”，避免每个系统都单独写坐标或区域判断。

@@ -6,6 +6,7 @@ public class EvidenceSlotUI : MonoBehaviour
 {
     [SerializeField] private Image iconImage;
     [SerializeField] private TMP_Text titleText;
+    [SerializeField] private TMP_Text previewText;
 
     private string itemId;
     private EvidencePanelUI.EvidenceTab itemTab;
@@ -28,8 +29,12 @@ public class EvidenceSlotUI : MonoBehaviour
 
     private void ApplyDisplay()
     {
+        EnsureTextBindings();
+        ConfigureLayoutForPreview();
+
         DetectiveNotebookManager notebook = DetectiveNotebookManager.EnsureInstance();
         string title = itemId;
+        string preview = string.Empty;
         string iconId = string.Empty;
 
         if (notebook != null)
@@ -40,6 +45,7 @@ public class EvidenceSlotUI : MonoBehaviour
                 if (item != null)
                 {
                     title = string.IsNullOrEmpty(item.name) ? itemId : item.name;
+                    preview = item.description;
                     iconId = item.icon;
                 }
             }
@@ -49,6 +55,7 @@ public class EvidenceSlotUI : MonoBehaviour
                 if (item != null)
                 {
                     title = string.IsNullOrEmpty(item.name) ? itemId : item.name;
+                    preview = item.summary;
                 }
             }
             else
@@ -57,13 +64,22 @@ public class EvidenceSlotUI : MonoBehaviour
                 if (item != null)
                 {
                     title = string.IsNullOrEmpty(item.name) ? itemId : item.name;
+                    preview = item.description;
                 }
             }
         }
 
-        if (titleText != null)
+        if (previewText != null && previewText != titleText)
         {
             titleText.text = title;
+            previewText.text = preview;
+        }
+        else if (titleText != null)
+        {
+            titleText.richText = true;
+            titleText.text = string.IsNullOrEmpty(preview)
+                ? title
+                : $"{title}\n<size=75%><color=#CFC6B2>{preview}</color></size>";
         }
 
         SetIcon(iconId);
@@ -100,5 +116,66 @@ public class EvidenceSlotUI : MonoBehaviour
         {
             ownerPanel.ShowNotebookDetail(itemId, itemTab);
         }
+    }
+
+    private void EnsureTextBindings()
+    {
+        TMP_Text[] texts = GetComponentsInChildren<TMP_Text>(true);
+        if (titleText == null && texts.Length > 0)
+        {
+            titleText = texts[0];
+        }
+
+        if (previewText == null && texts.Length > 1)
+        {
+            previewText = texts[1];
+        }
+
+        if (titleText == null)
+        {
+            GameObject textObject = new GameObject("Title", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            textObject.transform.SetParent(transform, false);
+            titleText = textObject.GetComponent<TMP_Text>();
+        }
+
+        if (titleText != null)
+        {
+            RectTransform rect = titleText.rectTransform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(12f, 8f);
+            rect.offsetMax = new Vector2(-12f, -8f);
+            titleText.fontSize = 20f;
+            titleText.alignment = TextAlignmentOptions.TopLeft;
+            titleText.enableWordWrapping = true;
+            titleText.overflowMode = TextOverflowModes.Ellipsis;
+        }
+
+        if (previewText != null && previewText != titleText)
+        {
+            previewText.fontSize = 16f;
+            previewText.alignment = TextAlignmentOptions.TopLeft;
+            previewText.enableWordWrapping = true;
+            previewText.overflowMode = TextOverflowModes.Ellipsis;
+        }
+    }
+
+    private void ConfigureLayoutForPreview()
+    {
+        RectTransform rect = GetComponent<RectTransform>();
+        if (rect != null)
+        {
+            rect.sizeDelta = new Vector2(rect.sizeDelta.x, 96f);
+        }
+
+        LayoutElement layoutElement = GetComponent<LayoutElement>();
+        if (layoutElement == null)
+        {
+            layoutElement = gameObject.AddComponent<LayoutElement>();
+        }
+
+        layoutElement.minHeight = 96f;
+        layoutElement.preferredHeight = 96f;
+        layoutElement.flexibleHeight = 0f;
     }
 }

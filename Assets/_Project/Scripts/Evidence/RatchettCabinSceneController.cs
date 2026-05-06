@@ -23,8 +23,7 @@ public class RatchettCabinSceneController : MonoBehaviour
 
     public void OnBodyClicked()
     {
-        // 同一调查点位可包含多条证据：每次点击只收集一条，避免一次点击塞入多条线索
-        AddFirstMissingEvidence(EvidenceIds.KNIFE_WOUND, EvidenceIds.DAGGER);
+        AddEvidence(EvidenceIds.KNIFE_WOUND);
         TryMarkCrimeSceneFinished();
         RefreshHintStates();
     }
@@ -48,52 +47,41 @@ public class RatchettCabinSceneController : MonoBehaviour
 
     private void AddEvidence(string evidenceId)
     {
-        if (EvidenceManager.Instance == null)
+        EvidenceManager evidenceManager = EvidenceManager.EnsureInstance();
+        DetectiveNotebookManager notebookManager = DetectiveNotebookManager.EnsureInstance();
+
+        if (evidenceManager == null)
         {
             Debug.LogWarning("RatchettCabinSceneController: EvidenceManager 不存在，无法记录证据。");
-            return;
+        }
+        else
+        {
+            evidenceManager.AddClue(evidenceId);
         }
 
-        EvidenceManager.Instance.AddClue(evidenceId);
-        DetectiveNotebookManager.EnsureInstance().AddEvidence(evidenceId);
-    }
-
-    private void AddFirstMissingEvidence(params string[] evidenceIds)
-    {
-        if (EvidenceManager.Instance == null || evidenceIds == null)
+        if (notebookManager == null)
         {
-            return;
+            Debug.LogWarning("RatchettCabinSceneController: DetectiveNotebookManager 不存在，无法记录侦探笔记。");
         }
-
-        foreach (string evidenceId in evidenceIds)
+        else
         {
-            if (string.IsNullOrEmpty(evidenceId))
-            {
-                continue;
-            }
-
-            if (!EvidenceManager.Instance.HasClue(evidenceId))
-            {
-                EvidenceManager.Instance.AddClue(evidenceId);
-                DetectiveNotebookManager.EnsureInstance().AddEvidence(evidenceId);
-                return;
-            }
+            notebookManager.AddEvidence(evidenceId);
         }
     }
 
     private void TryMarkCrimeSceneFinished()
     {
-        if (GameManager.Instance == null || EvidenceManager.Instance == null)
+        if (GameManager.Instance == null)
         {
             return;
         }
 
-        bool done = EvidenceManager.Instance.HasAllClues(
-            EvidenceIds.KNIFE_WOUND,
-            EvidenceIds.DAGGER,
-            EvidenceIds.H_HANDKERCHIEF,
-            EvidenceIds.BURNED_PAPER
-        );
+        DetectiveNotebookManager notebookManager = DetectiveNotebookManager.EnsureInstance();
+
+        bool done = notebookManager != null
+            && notebookManager.HasEvidence(EvidenceIds.KNIFE_WOUND)
+            && notebookManager.HasEvidence(EvidenceIds.H_HANDKERCHIEF)
+            && notebookManager.HasEvidence(EvidenceIds.BURNED_PAPER);
 
         if (done)
         {
@@ -150,14 +138,15 @@ public class RatchettCabinSceneController : MonoBehaviour
 
     private void RefreshHintStates()
     {
-        if (EvidenceManager.Instance == null)
-        {
-            return;
-        }
+        EvidenceManager evidenceManager = EvidenceManager.EnsureInstance();
+        DetectiveNotebookManager notebookManager = DetectiveNotebookManager.EnsureInstance();
 
-        bool bodyDone = EvidenceManager.Instance.HasClue(EvidenceIds.KNIFE_WOUND) && EvidenceManager.Instance.HasClue(EvidenceIds.DAGGER);
-        bool floorDone = EvidenceManager.Instance.HasClue(EvidenceIds.H_HANDKERCHIEF);
-        bool tableDone = EvidenceManager.Instance.HasClue(EvidenceIds.BURNED_PAPER);
+        bool bodyDone = HasOldClue(evidenceManager, EvidenceIds.KNIFE_WOUND)
+            || HasNotebookEvidence(notebookManager, EvidenceIds.KNIFE_WOUND);
+        bool floorDone = HasOldClue(evidenceManager, EvidenceIds.H_HANDKERCHIEF)
+            || HasNotebookEvidence(notebookManager, EvidenceIds.H_HANDKERCHIEF);
+        bool tableDone = HasOldClue(evidenceManager, EvidenceIds.BURNED_PAPER)
+            || HasNotebookEvidence(notebookManager, EvidenceIds.BURNED_PAPER);
 
         if (bodyHintTrigger != null)
         {
@@ -171,5 +160,15 @@ public class RatchettCabinSceneController : MonoBehaviour
         {
             tableHintTrigger.SetHint(tableDone ? exhaustedHint : "点击查看");
         }
+    }
+
+    private bool HasOldClue(EvidenceManager evidenceManager, string evidenceId)
+    {
+        return evidenceManager != null && evidenceManager.HasClue(evidenceId);
+    }
+
+    private bool HasNotebookEvidence(DetectiveNotebookManager notebookManager, string evidenceId)
+    {
+        return notebookManager != null && notebookManager.HasEvidence(evidenceId);
     }
 }

@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -10,6 +11,7 @@ public class RatchettTableSceneController : MonoBehaviour
 
     void Start()
     {
+        EnsureNotebookUI();
         burnedPaperHintTrigger = AutoBindButton("Hotspot_BurnedPaper_Button", OnBurnedPaperClicked, "点击查看");
         AutoBindButton("Hotspot_Back_Button", OnBackToCabinClicked, "返回包厢");
         RefreshHintState();
@@ -17,14 +19,27 @@ public class RatchettTableSceneController : MonoBehaviour
 
     public void OnBurnedPaperClicked()
     {
-        if (EvidenceManager.Instance == null)
+        EvidenceManager evidenceManager = EvidenceManager.EnsureInstance();
+        DetectiveNotebookManager notebookManager = DetectiveNotebookManager.EnsureInstance();
+
+        if (evidenceManager == null)
         {
             Debug.LogWarning("RatchettTableSceneController: EvidenceManager 不存在，无法记录证据。");
-            return;
+        }
+        else
+        {
+            evidenceManager.AddClue(EvidenceIds.BURNED_PAPER);
         }
 
-        EvidenceManager.Instance.AddClue(EvidenceIds.BURNED_PAPER);
-        DetectiveNotebookManager.EnsureInstance().AddEvidence(EvidenceIds.BURNED_PAPER);
+        if (notebookManager == null)
+        {
+            Debug.LogWarning("RatchettTableSceneController: DetectiveNotebookManager 不存在，无法记录侦探笔记。");
+        }
+        else
+        {
+            notebookManager.AddEvidence(EvidenceIds.BURNED_PAPER);
+        }
+
         TryMarkCrimeSceneFinished();
         RefreshHintState();
     }
@@ -43,17 +58,17 @@ public class RatchettTableSceneController : MonoBehaviour
 
     private void TryMarkCrimeSceneFinished()
     {
-        if (GameManager.Instance == null || EvidenceManager.Instance == null)
+        if (GameManager.Instance == null)
         {
             return;
         }
 
-        bool done = EvidenceManager.Instance.HasAllClues(
-            EvidenceIds.KNIFE_WOUND,
-            EvidenceIds.DAGGER,
-            EvidenceIds.H_HANDKERCHIEF,
-            EvidenceIds.BURNED_PAPER
-        );
+        DetectiveNotebookManager notebookManager = DetectiveNotebookManager.EnsureInstance();
+
+        bool done = notebookManager != null
+            && notebookManager.HasEvidence(EvidenceIds.KNIFE_WOUND)
+            && notebookManager.HasEvidence(EvidenceIds.H_HANDKERCHIEF)
+            && notebookManager.HasEvidence(EvidenceIds.BURNED_PAPER);
 
         if (done)
         {
@@ -81,6 +96,11 @@ public class RatchettTableSceneController : MonoBehaviour
         button.onClick.RemoveListener(callback);
         button.onClick.AddListener(callback);
 
+        if (buttonName == "Hotspot_Back_Button")
+        {
+            ConfigureBackButton(buttonObject);
+        }
+
         HoverHintTrigger trigger = buttonObject.GetComponent<HoverHintTrigger>();
         if (trigger == null)
         {
@@ -90,13 +110,63 @@ public class RatchettTableSceneController : MonoBehaviour
         return trigger;
     }
 
-    private void RefreshHintState()
+    private void EnsureNotebookUI()
     {
-        if (burnedPaperHintTrigger == null || EvidenceManager.Instance == null)
+        if (FindObjectOfType<EvidencePanelUI>() != null)
         {
             return;
         }
 
-        burnedPaperHintTrigger.SetHint(EvidenceManager.Instance.HasClue(EvidenceIds.BURNED_PAPER) ? exhaustedHint : "点击查看");
+#if UNITY_EDITOR
+        GameObject prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/_Project/Prefabs/UI/EvidenceRoot.prefab"
+        );
+        if (prefab != null)
+        {
+            Instantiate(prefab);
+        }
+#endif
+    }
+
+    private void ConfigureBackButton(GameObject buttonObject)
+    {
+        RectTransform rect = buttonObject.GetComponent<RectTransform>();
+        if (rect != null)
+        {
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(0f, 1f);
+            rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = new Vector2(24f, -24f);
+            rect.sizeDelta = new Vector2(120f, 48f);
+        }
+
+        Image image = buttonObject.GetComponent<Image>();
+        if (image != null)
+        {
+            image.color = new Color(1f, 1f, 1f, 0.85f);
+            image.raycastTarget = true;
+        }
+
+        TMP_Text text = buttonObject.GetComponentInChildren<TMP_Text>(true);
+        if (text != null)
+        {
+            text.text = "返回";
+            text.fontSize = 24f;
+        }
+    }
+
+    private void RefreshHintState()
+    {
+        if (burnedPaperHintTrigger == null)
+        {
+            return;
+        }
+
+        EvidenceManager evidenceManager = EvidenceManager.EnsureInstance();
+        DetectiveNotebookManager notebookManager = DetectiveNotebookManager.EnsureInstance();
+        bool done = (evidenceManager != null && evidenceManager.HasClue(EvidenceIds.BURNED_PAPER))
+            || (notebookManager != null && notebookManager.HasEvidence(EvidenceIds.BURNED_PAPER));
+
+        burnedPaperHintTrigger.SetHint(done ? exhaustedHint : "点击查看");
     }
 }

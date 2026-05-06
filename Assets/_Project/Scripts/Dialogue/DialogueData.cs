@@ -9,6 +9,7 @@ public class DialogueOption
 {
     public string text;
     public string nextNodeId;
+    public string nextDialogueId;
 
     // New notebook flow fields.
     public NotebookRequirements requirements;
@@ -30,6 +31,7 @@ public class DialogueNode
     public string portrait;
     // 当 options 为空时，点击对话框后跳转到该节点（可填 END）
     public string nextNodeId;
+    public string nextDialogueId;
     public DialogueStage stage;
     public PresentedImageData presentedImage;
     public List<DialogueHotspot> hotspots;
@@ -46,6 +48,7 @@ public class DialogueNode
 [Serializable]
 public class DialogueData
 {
+    public string sceneId;
     public string dialogueId;
     public string dialogueName;
     public string characterId;

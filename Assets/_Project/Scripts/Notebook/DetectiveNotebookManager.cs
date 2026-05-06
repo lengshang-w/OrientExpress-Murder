@@ -126,6 +126,28 @@ public class DetectiveNotebookManager : MonoBehaviour
         return current != null && current.resolved;
     }
 
+    public bool HasAnyUnlockedItem()
+    {
+        return HasAnyUnlockedState(evidenceStates)
+            || HasAnyUnlockedState(testimonyStates)
+            || HasAnyUnlockedState(doubtStates);
+    }
+
+    public bool HasUnlockedEvidence()
+    {
+        return HasAnyUnlockedState(evidenceStates);
+    }
+
+    public bool HasUnlockedTestimony()
+    {
+        return HasAnyUnlockedState(testimonyStates);
+    }
+
+    public bool HasUnlockedDoubt()
+    {
+        return HasAnyUnlockedState(doubtStates);
+    }
+
     public void ApplyRewards(NotebookRewards rewards)
     {
         if (rewards == null)
@@ -460,6 +482,19 @@ public class DetectiveNotebookManager : MonoBehaviour
 
         NotebookItemState state;
         return states.TryGetValue(itemId, out state) && state.unlocked;
+    }
+
+    private static bool HasAnyUnlockedState(Dictionary<string, NotebookItemState> states)
+    {
+        foreach (NotebookItemState state in states.Values)
+        {
+            if (state != null && state.unlocked)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool HasAll(List<string> itemIds, Func<string, bool> predicate)

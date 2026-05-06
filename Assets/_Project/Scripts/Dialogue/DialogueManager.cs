@@ -31,6 +31,7 @@ public class DialogueManager : MonoBehaviour
     private bool waitingForClickAdvance;
     private bool waitMouseReleaseAfterEnter;
     private string pendingNextNodeId;
+    private string pendingNextDialogueId;
     private readonly List<GameObject> activeHotspots = new List<GameObject>();
 
     void Awake()
@@ -49,6 +50,16 @@ public class DialogueManager : MonoBehaviour
             return;
         }
 
+        if (EvidencePanelUI.IsNotebookOpen)
+        {
+            return;
+        }
+
+        if (EvidencePanelUI.IsPointerOverNotebookArea())
+        {
+            return;
+        }
+
         if (waitMouseReleaseAfterEnter)
         {
             if (!Input.GetMouseButton(0))
@@ -60,7 +71,7 @@ public class DialogueManager : MonoBehaviour
 
         if (Input.GetMouseButtonDown(0))
         {
-            AdvanceToNode(pendingNextNodeId);
+            AdvanceToNode(pendingNextNodeId, pendingNextDialogueId);
         }
     }
 
@@ -175,6 +186,7 @@ public class DialogueManager : MonoBehaviour
 
         waitingForClickAdvance = false;
         pendingNextNodeId = null;
+        pendingNextDialogueId = null;
         waitMouseReleaseAfterEnter = false;
 
         if (IsNoticeNode(node))
@@ -183,6 +195,7 @@ public class DialogueManager : MonoBehaviour
             if (activeHotspots.Count == 0)
             {
                 pendingNextNodeId = string.IsNullOrEmpty(node.nextNodeId) ? "END" : node.nextNodeId;
+                pendingNextDialogueId = node.nextDialogueId;
                 waitingForClickAdvance = true;
                 waitMouseReleaseAfterEnter = Input.GetMouseButton(0);
             }
@@ -194,7 +207,13 @@ public class DialogueManager : MonoBehaviour
         // 无选项时，改为点击对话框继续
         if (node.options == null || node.options.Count == 0)
         {
+            if (activeHotspots.Count > 0 && string.IsNullOrEmpty(node.nextNodeId))
+            {
+                return;
+            }
+
             pendingNextNodeId = string.IsNullOrEmpty(node.nextNodeId) ? "END" : node.nextNodeId;
+            pendingNextDialogueId = node.nextDialogueId;
             waitingForClickAdvance = true;
             // 防止由上一次点击带来的误触发
             waitMouseReleaseAfterEnter = Input.GetMouseButton(0);
@@ -251,17 +270,29 @@ public class DialogueManager : MonoBehaviour
         }
 
         // ????????
-        AdvanceToNode(option.nextNodeId);
+        AdvanceToNode(option.nextNodeId, option.nextDialogueId);
     }
 
     private void AdvanceToNode(string nextNodeId)
     {
+        AdvanceToNode(nextNodeId, null);
+    }
+
+    private void AdvanceToNode(string nextNodeId, string nextDialogueId)
+    {
         waitingForClickAdvance = false;
         pendingNextNodeId = null;
+        pendingNextDialogueId = null;
         waitMouseReleaseAfterEnter = false;
 
         if (nextNodeId == "END")
         {
+            if (!string.IsNullOrEmpty(nextDialogueId))
+            {
+                StartDialogue(nextDialogueId);
+                return;
+            }
+
             EndDialogue();
             return;
         }
@@ -303,11 +334,32 @@ public class DialogueManager : MonoBehaviour
         // ????????
         if (GameManager.Instance != null && currentDialogue != null)
         {
-            if (currentDialogue.characterId == "mrs_hubbard")
+            string dialogueKey = GetCurrentDialogueKey();
+            if (dialogueKey == "mrs_hubbard")
                 GameManager.Instance.HasTalkedToMrsHubbard = true;
-            else if (currentDialogue.characterId == "count_andrenyi")
+            else if (dialogueKey == "count_andrenyi")
                 GameManager.Instance.HasTalkedToCountAndrenyi = true;
         }
+    }
+
+    private string GetCurrentDialogueKey()
+    {
+        if (currentDialogue == null)
+        {
+            return string.Empty;
+        }
+
+        if (!string.IsNullOrEmpty(currentDialogue.characterId))
+        {
+            return currentDialogue.characterId;
+        }
+
+        if (!string.IsNullOrEmpty(currentDialogue.sceneId))
+        {
+            return currentDialogue.sceneId;
+        }
+
+        return currentDialogue.dialogueId;
     }
 
     private bool ValidateUIBindings()
@@ -589,6 +641,11 @@ public class DialogueManager : MonoBehaviour
 
     private void OnHotspotClicked(DialogueHotspot hotspot, bool allowFailure)
     {
+        if (EvidencePanelUI.IsNotebookOpen)
+        {
+            return;
+        }
+
         if (hotspot == null)
         {
             return;
